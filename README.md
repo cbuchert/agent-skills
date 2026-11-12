@@ -4,6 +4,35 @@ Skills for Claude Code, kept in git so they can be versioned, reviewed and share
 
 ## Install
 
+A plugin updates itself. Symlinks give you editable, live files. Choose one per machine: if you install
+both, every skill shows up twice.
+
+<details open>
+<summary><strong>Claude Code plugin</strong> (to use the skills)</summary>
+
+```sh
+/plugin install chris-skills --marketplace cbuchert/agent-skills
+```
+
+On Claude Code older than 2.1.275, add the marketplace first:
+
+```sh
+/plugin marketplace add cbuchert/agent-skills
+/plugin install chris-skills@chris
+```
+
+**Updates:** Claude Code fetches a new release when the `version` in
+[`.claude-plugin/plugin.json`](./.claude-plugin/plugin.json) changes, not on every commit. Marketplaces
+you add yourself do not auto-update by default. Turn it on for `chris` under `/plugin` → Marketplaces,
+or run `/plugin marketplace update chris` by hand.
+
+Plugin skills are namespaced, so the command is `/chris-skills:fresh-agent-handoff`.
+
+</details>
+
+<details>
+<summary><strong>Symlinks</strong> (to edit the skills, with changes live straight away)</summary>
+
 Skills are installed in **two hops**, so the repo stays the source of truth and one store serves every
 agent tool:
 
@@ -29,8 +58,10 @@ readlink -f ~/.claude/skills/fresh-agent-handoff   # → …/agent-skills/fresh-
 Editing here updates the installed skill with no re-copy. **No restart is needed** — a newly linked skill
 is picked up by the running session.
 
+</details>
+
 ⚠️ These skills set `disable-model-invocation: true`, so they are **user-invoked only**: type
-`/fresh-agent-handoff`. An agent cannot fire one on its own, which is deliberate — writing a handoff is
+`/fresh-agent-handoff` (or `/chris-skills:fresh-agent-handoff` from the plugin). An agent cannot fire one on its own, which is deliberate — writing a handoff is
 expensive and explicit.
 
 ## Skills
@@ -57,3 +88,12 @@ treating every green report as a claim to be verified rather than a fact.
 
 ⚠️ It is deliberately **not** a conversation summariser. A summary compacts what was said; a handoff
 carries what is true, and most of that was established by tool calls rather than discussion.
+
+## Releasing
+
+1. Add the skill's folder to the `skills` array in [`.claude-plugin/plugin.json`](./.claude-plugin/plugin.json).
+   A skill that is not listed there is not shipped.
+2. Bump `version` in `plugin.json` (semver). Without a bump, installed users never receive the change.
+3. Run `claude plugin validate . --strict`, then merge to `main`.
+
+Why the repo ships as a plugin: [docs/adr/0001-ship-as-a-claude-code-plugin.md](./docs/adr/0001-ship-as-a-claude-code-plugin.md).

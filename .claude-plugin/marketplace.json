@@ -1,0 +1,14 @@
+{
+  "name": "chris",
+  "owner": {
+    "name": "Chris"
+  },
+  "description": "Chris's agent skills, as an installable Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "chris-skills",
+      "source": "./",
+      "description": "Chris's agent skills for long-running, multi-session work with Claude Code."
+    }
+  ]
+}
