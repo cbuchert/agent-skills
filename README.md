@@ -33,23 +33,18 @@ Plugin skills are namespaced, so the command is `/chris-skills:fresh-agent-hando
 <details>
 <summary><strong>Symlinks</strong> (to edit the skills, with changes live straight away)</summary>
 
-Skills are installed in **two hops**, so the repo stays the source of truth and one store serves every
-agent tool:
+On a Machine set up by the environment_setup installer, it clones this repo to
+`~/Development/agent-skills` and links each skill folder straight into `~/.claude/skills`. By hand,
+from the repo:
 
 ```sh
-# 1. the tool-agnostic store points at this repo (absolute)
-ln -s "$PWD/fresh-agent-handoff" ~/.agents/skills/fresh-agent-handoff
-
-# 2. Claude Code points at the store (relative, matching its siblings)
-cd ~/.claude/skills && ln -s ../../.agents/skills/fresh-agent-handoff fresh-agent-handoff
+ln -s "$PWD/fresh-agent-handoff" ~/.claude/skills/fresh-agent-handoff
 ```
 
-**Why not link `~/.claude/skills` straight at the repo?** Because `~/.agents/skills/` is the canonical
-store — every other skill is reached through it, and other agent tools point at the same directory. A
-skill wired directly into `~/.claude/skills` works, but it is the only one shaped differently, and that
-is what gets "tidied" later by someone who does not know why.
+The older two-hop install through `~/.agents/skills` is retired on these Machines: one hop leaves one
+link to keep right.
 
-**Verify the chain resolves to the repo:**
+**Verify the link resolves to the repo:**
 
 ```sh
 readlink -f ~/.claude/skills/fresh-agent-handoff   # → …/agent-skills/fresh-agent-handoff
@@ -60,15 +55,16 @@ is picked up by the running session.
 
 </details>
 
-⚠️ These skills set `disable-model-invocation: true`, so they are **user-invoked only**: type
-`/fresh-agent-handoff` (or `/chris-skills:fresh-agent-handoff` from the plugin). An agent cannot fire one on its own, which is deliberate — writing a handoff is
-expensive and explicit.
+⚠️ `fresh-agent-handoff` sets `disable-model-invocation: true`, so it is **user-invoked only**: type
+`/fresh-agent-handoff` (or `/chris-skills:fresh-agent-handoff` from the plugin). An agent cannot fire it on its own, which is deliberate — writing a handoff is
+expensive and explicit. `find-skills` is model-invoked: Claude uses it when you ask for a capability a skill might provide.
 
 ## Skills
 
 | Skill | What it does |
 |---|---|
 | [`fresh-agent-handoff`](./fresh-agent-handoff) | Writes an operational handoff so a fresh agent can pick up long-running, multi-session work without losing measured state. Produces a handoff document committed to the repo and a warmup prompt on the clipboard. |
+| [`find-skills`](./find-skills) | Helps discover and install agent skills when you ask "how do I do X" or "is there a skill for X". Vendored from vercel-labs/skills. |
 
 ### `fresh-agent-handoff`
 
@@ -88,6 +84,15 @@ treating every green report as a claim to be verified rather than a fact.
 
 ⚠️ It is deliberately **not** a conversation summariser. A summary compacts what was said; a handoff
 carries what is true, and most of that was established by tool calls rather than discussion.
+
+### `find-skills`
+
+Vendored, unchanged, from [vercel-labs/skills](https://github.com/vercel-labs/skills)
+(`skills/find-skills/SKILL.md` at commit `773fb2c7bbf16781670a3520affc4abd0c6151ae`, 2026-07-10). It was
+installed through `~/.agents` until the two-hop store was retired; keeping it here means it arrives
+with every other skill. It is MIT-licensed, © 2026 Vercel, Inc.; the notice is in
+[`find-skills/LICENSE`](./find-skills/LICENSE). To take an upstream update, copy the new `SKILL.md` over
+it, keep the provenance comment under the frontmatter current, and release.
 
 ## Releasing
 

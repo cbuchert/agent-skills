@@ -1,12 +1,13 @@
 {
   "name": "chris-skills",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Chris's agent skills for long-running, multi-session work with Claude Code.",
   "author": {
     "name": "Chris"
   },
   "repository": "https://github.com/cbuchert/agent-skills",
   "skills": [
-    "./fresh-agent-handoff"
+    "./fresh-agent-handoff",
+    "./find-skills"
   ]
 }
